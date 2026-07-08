@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GD portfolio icon">
+  <rect width="64" height="64" rx="16" fill="#0b1022"/>
+  <path d="M18 19h12c8 0 14 5.5 14 13s-6 13-14 13H18z" fill="#7c5cff"/>
+  <path d="M18 19h12c6.2 0 10.8 4.2 10.8 10s-4.6 10-10.8 10H24v6H18z" fill="#edebfa" opacity="0.92"/>
+</svg>
