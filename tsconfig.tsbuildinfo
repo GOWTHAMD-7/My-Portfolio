@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/data.ts","./src/main.tsx","./src/vite-env.d.ts"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/data.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/backgroundanimation.tsx","./src/components/contactsection.tsx","./src/components/cursorspotlight.tsx","./src/components/leetcodeshowcase.tsx","./src/components/preloader.tsx","./src/components/sociallinks.tsx","./src/components/techtext.tsx","./shared/leetcode.ts"],"version":"5.9.3"}

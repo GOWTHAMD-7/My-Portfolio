@@ -2,14 +2,12 @@ export const profile = {
   name: 'Gowtham D',
   title: 'Software Developer | AI Enthusiast | Computer Science Student',
   intro:
-    'I am a Computer Science Engineering student passionate about building software that solves real-world problems. I enjoy combining Full Stack Development, Artificial Intelligence, and problem-solving skills to create impactful applications.',
-  goal:
-    'To secure Software Development internships and full-time opportunities while building a strong professional brand and showcasing technical projects.',
+    'Backend-focused Computer Science undergrad with 650+ algorithmic problems solved and hands-on experience shipping Spring Boot, Node.js, and PostgreSQL applications. From multi-variant marketplaces like Sellora to Gemini-powered assistants, I pair clean API architecture with practical AI integrations.',
   education: {
     college: 'Bannari Amman Institute of Technology',
     degree: 'B.E. in Computer Science and Engineering',
     year: '2023 - 2027',
-    cgpa: '8.14',
+    cgpa: '8.01',
     location: 'Sathyamangalam, Tamil Nadu',
   },
   contact: {
@@ -17,11 +15,13 @@ export const profile = {
     linkedin: 'https://www.linkedin.com/in/gowthamd07/',
     github: 'https://github.com/GOWTHAMD-7/',
     leetcode: 'https://leetcode.com/u/GowthamD27/',
+    instagram: 'https://www.instagram.com/gowtham__37/',
+    calendly: 'https://calendly.com/dgowtham2706/30min',
     resume: '/resume/Gowtham-D-Resume.pdf',
   },
   stats: [
-    { label: 'Coding Problems', value: '500+' },
-    { label: 'CGPA', value: '8.14' },
+    { label: 'Coding Problems', value: '650+' },
+    { label: 'CGPA', value: '8.01' },
     { label: 'Hackathon Finalist', value: '2x' },
     { label: 'Core Focus', value: 'Backend + AI' },
   ],
@@ -42,15 +42,15 @@ export const skillGroups = [
   },
   {
     title: 'Databases',
-    items: ['PostgreSQL', 'MongoDB', 'Firebase'],
+    items: ['PostgreSQL', 'MongoDB', 'Firebase' , 'NeonDB' , 'MySQL'],
   },
   {
     title: 'AI & Machine Learning',
-    items: ['OpenCV', 'MediaPipe', 'Whisper AI', 'Gemini AI', 'TensorFlow'],
+    items: ['RAG', 'Agentic AI', 'Whisper AI', 'Gemini AI', 'Embeddings' , 'MCP'],
   },
   {
     title: 'Tools',
-    items: ['Git', 'GitHub', 'Postman', 'VS Code', 'Android Studio', 'AWS', 'GCP', 'Kubernetes', 'Jenkins'],
+    items: ['Git', 'GitHub', 'Postman', 'VS Code', 'AWS', 'GCP', 'Docker'],
   },
   {
     title: 'Soft Skills',
@@ -98,9 +98,22 @@ export const projects = [
 ];
 
 export const achievements = [
-  'Solved 500+ coding problems across multiple platforms.',
-  'Built multiple full-stack and AI-powered applications.',
-  'Participated in coding assessments and placement drives.',
-  'Google Gen AI Hackathon 2025 - IDoKnow shortlisted for Round 2.',
-  'Hack the Horizon 2025 - AlzhCare finalist.',
+  {
+    event: 'Google Gen AI Hackathon 2025',
+    project: 'IDoKnow',
+    status: 'Round 2 Shortlisted',
+    team: 'Team of 4',
+    summary:
+      'Multi-layered AI security & content analysis engine with a fail-fast Link Validation & Threat Analysis Sandbox using DNS validation, Google Safe Browsing API, VirusTotal, Selenium, and GenAI summarization.',
+    tags: ['GenAI', 'Selenium', 'Safe Browsing API', 'VirusTotal'],
+  },
+  {
+    event: 'Hack the Horizon 2025',
+    project: 'AlzhCare',
+    status: 'Finalist',
+    team: 'Team of 3',
+    summary:
+      'Built AlzhCare with a 3-member team and advanced to the finals at Hack the Horizon 2025.',
+    tags: ['Hackathon Finalist', 'Team of 3'],
+  },
 ];
