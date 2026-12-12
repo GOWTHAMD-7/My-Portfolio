@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { LeetCodeStats } from '../../shared/leetcode';
+import { fetchPublicLeetCodeProxy, type LeetCodeStats } from '../../shared/leetcode';
 
 interface LeetCodeShowcaseProps {
   profileUrl: string;
@@ -18,16 +18,40 @@ interface HeatmapData {
   monthLabels: Array<{ col: number; label: string }>;
 }
 
+const FALLBACK_CALENDAR: Record<string, number> = {
+  '1765756800': 3, '1765929600': 15, '1766016000': 4, '1766102400': 2, '1766188800': 6, '1766361600': 4,
+  '1766793600': 6, '1766880000': 6, '1766966400': 9, '1767052800': 9, '1767139200': 5, '1767312000': 1,
+  '1767398400': 4, '1767484800': 4, '1767571200': 8, '1767657600': 10, '1768780800': 1, '1769212800': 2,
+  '1769299200': 5, '1769644800': 5, '1769731200': 4, '1769904000': 3, '1770249600': 1, '1770336000': 2,
+  '1770768000': 5, '1771027200': 2, '1771286400': 1, '1771372800': 1, '1771804800': 2, '1771977600': 6,
+  '1772496000': 4, '1772582400': 6, '1772668800': 1, '1772928000': 10, '1773187200': 7, '1773446400': 1,
+  '1773532800': 7, '1773878400': 1, '1773964800': 2, '1774137600': 7, '1774224000': 3, '1774310400': 4,
+  '1775260800': 4, '1775433600': 3, '1775779200': 3, '1776211200': 7, '1776384000': 2, '1780704000': 8,
+  '1780963200': 7, '1781308800': 4, '1781740800': 1, '1781827200': 1, '1781913600': 2, '1782086400': 1,
+  '1782172800': 2, '1782259200': 4, '1782432000': 3, '1782691200': 2, '1782777600': 5, '1782864000': 2,
+  '1782950400': 1, '1783641600': 2, '1785801600': 4, '1785974400': 1, '1787529600': 8, '1787616000': 5,
+  '1787702400': 9, '1788048000': 1, '1788220800': 2, '1788307200': 4, '1788393600': 3, '1788480000': 3,
+  '1788566400': 3, '1788652800': 6, '1788739200': 5, '1788825600': 2, '1788912000': 7, '1788998400': 4,
+  '1789084800': 4, '1789171200': 3, '1789257600': 3, '1789344000': 2, '1789430400': 6, '1789516800': 3,
+  '1789603200': 4, '1789689600': 4, '1789776000': 10, '1789862400': 9, '1789948800': 3, '1790035200': 3,
+  '1790121600': 13, '1790208000': 4, '1790294400': 10, '1790380800': 3, '1790467200': 2, '1790553600': 3,
+  '1790640000': 8, '1790726400': 7, '1790812800': 3, '1790899200': 3, '1790985600': 5, '1791072000': 8,
+  '1791158400': 5, '1791244800': 4, '1791331200': 8, '1791417600': 4, '1791504000': 7, '1791590400': 12,
+  '1791676800': 6, '1791763200': 7, '1791849600': 6, '1791936000': 2, '1792022400': 4, '1792108800': 1,
+  '1792627200': 3, '1792886400': 6, '1793145600': 2, '1793491200': 1, '1793836800': 1, '1794528000': 3,
+  '1794700800': 2, '1796601600': 2, '1796774400': 1,
+};
+
 const FALLBACK_STATS: LeetCodeStats = {
   username: 'GowthamD27',
-  ranking: null,
+  ranking: 125879,
   solved: { total: 645, easy: 273, medium: 340, hard: 32 },
   totals: { total: 4138, easy: 979, medium: 2160, hard: 999 },
   streak: 46,
   totalActiveDays: 123,
   activeYears: [2024, 2025, 2026],
-  calendar: {},
-  totalSubmissions: 0,
+  calendar: FALLBACK_CALENDAR,
+  totalSubmissions: Object.values(FALLBACK_CALENDAR).reduce((sum, n) => sum + n, 0),
   fetchedAt: '',
   isLive: false,
 };
@@ -152,22 +176,33 @@ export function LeetCodeShowcase({ profileUrl, username = 'GowthamD27' }: LeetCo
     const controller = new AbortController();
 
     async function loadLiveStats() {
+      setSyncState('loading');
+
       try {
-        setSyncState('loading');
         const res = await fetch(`/api/leetcode?username=${encodeURIComponent(username)}`, {
           signal: controller.signal,
         });
-        if (!res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
           throw new Error(`HTTP ${res.status}`);
         }
         const data = (await res.json()) as LeetCodeStats;
-        if (data && data.solved) {
+        if (data && data.solved && Object.keys(data.calendar || {}).length > 0) {
           setStats(data);
           setSyncState('live');
-        } else {
-          setStats({ ...FALLBACK_STATS, username });
-          setSyncState('fallback');
+          return;
         }
+        throw new Error('Incomplete stats payload');
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') {
+          return;
+        }
+      }
+
+      try {
+        const proxyData = await fetchPublicLeetCodeProxy(username, controller.signal);
+        setStats(proxyData);
+        setSyncState('live');
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           setStats({ ...FALLBACK_STATS, username });

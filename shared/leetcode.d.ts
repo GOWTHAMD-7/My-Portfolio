@@ -17,4 +17,6 @@ export interface LeetCodeStats {
     fetchedAt: string;
     isLive: boolean;
 }
+export declare function computeMaxStreak(calendar: Record<string, number>): number;
+export declare function fetchPublicLeetCodeProxy(username: string, signal?: AbortSignal): Promise<LeetCodeStats>;
 export declare function fetchLeetCodeStats(username: string): Promise<LeetCodeStats>;

@@ -35,6 +35,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 var LEETCODE_GRAPHQL_URL = 'https://leetcode.com/graphql';
+var PUBLIC_PROXY_BASE = 'https://leetcode-api-faisalshohag.vercel.app';
 var PROFILE_QUERY = "\n  query getUserProfile($username: String!) {\n    matchedUser(username: $username) {\n      username\n      profile {\n        ranking\n      }\n      submitStats: submitStatsGlobal {\n        acSubmissionNum {\n          difficulty\n          count\n        }\n      }\n      userCalendar {\n        streak\n        totalActiveDays\n        activeYears\n        submissionCalendar\n      }\n    }\n    allQuestionsCount {\n      difficulty\n      count\n    }\n  }\n";
 function mapDifficulties(rows) {
     var counts = { total: 0, easy: 0, medium: 0, hard: 0 };
@@ -55,60 +56,147 @@ function mapDifficulties(rows) {
     }
     return counts;
 }
-export function fetchLeetCodeStats(username) {
+export function computeMaxStreak(calendar) {
+    var days = Object.keys(calendar)
+        .filter(function (k) { return (Number(calendar[k]) || 0) > 0; })
+        .map(function (k) { return Math.floor(Number(k) / 86400); })
+        .filter(Number.isFinite)
+        .sort(function (a, b) { return a - b; });
+    if (days.length === 0) {
+        return 0;
+    }
+    var best = 1;
+    var current = 1;
+    for (var i = 1; i < days.length; i += 1) {
+        if (days[i] === days[i - 1] + 1) {
+            current += 1;
+            if (current > best)
+                best = current;
+        }
+        else if (days[i] > days[i - 1] + 1) {
+            current = 1;
+        }
+    }
+    return best;
+}
+export function fetchPublicLeetCodeProxy(username, signal) {
     return __awaiter(this, void 0, void 0, function () {
-        var response, json, user, calendar, raw, totalSubmissions;
-        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
-        return __generator(this, function (_o) {
-            switch (_o.label) {
-                case 0: return [4 /*yield*/, fetch(LEETCODE_GRAPHQL_URL, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            Referer: 'https://leetcode.com',
-                            'User-Agent': 'Mozilla/5.0',
-                        },
-                        body: JSON.stringify({
-                            query: PROFILE_QUERY,
-                            variables: { username: username },
-                        }),
-                    })];
+        var response, d, calendar, totalSubmissions;
+        var _a, _b, _c, _d, _e, _f, _g, _h;
+        return __generator(this, function (_j) {
+            switch (_j.label) {
+                case 0: return [4 /*yield*/, fetch("".concat(PUBLIC_PROXY_BASE, "/").concat(encodeURIComponent(username)), { signal: signal })];
                 case 1:
-                    response = _o.sent();
+                    response = _j.sent();
                     if (!response.ok) {
-                        throw new Error("LeetCode API returned ".concat(response.status));
+                        throw new Error("Public LeetCode proxy returned ".concat(response.status));
                     }
                     return [4 /*yield*/, response.json()];
                 case 2:
-                    json = (_o.sent());
-                    user = (_a = json.data) === null || _a === void 0 ? void 0 : _a.matchedUser;
-                    if (!user) {
-                        throw new Error("LeetCode user \"".concat(username, "\" not found"));
+                    d = (_j.sent());
+                    if (typeof d.totalSolved !== 'number') {
+                        throw new Error('Invalid LeetCode proxy payload');
                     }
                     calendar = {};
-                    try {
-                        raw = (_b = user.userCalendar) === null || _b === void 0 ? void 0 : _b.submissionCalendar;
-                        if (raw) {
-                            calendar = JSON.parse(raw);
+                    if (typeof d.submissionCalendar === 'string') {
+                        try {
+                            calendar = JSON.parse(d.submissionCalendar);
+                        }
+                        catch (_k) {
+                            calendar = {};
                         }
                     }
-                    catch (_p) {
-                        calendar = {};
+                    else if (d.submissionCalendar && typeof d.submissionCalendar === 'object') {
+                        calendar = d.submissionCalendar;
                     }
                     totalSubmissions = Object.values(calendar).reduce(function (sum, count) { return sum + (Number(count) || 0); }, 0);
                     return [2 /*return*/, {
-                            username: user.username || username,
-                            ranking: (_d = (_c = user.profile) === null || _c === void 0 ? void 0 : _c.ranking) !== null && _d !== void 0 ? _d : null,
-                            solved: mapDifficulties((_e = user.submitStats) === null || _e === void 0 ? void 0 : _e.acSubmissionNum),
-                            totals: mapDifficulties((_f = json.data) === null || _f === void 0 ? void 0 : _f.allQuestionsCount),
-                            streak: (_h = (_g = user.userCalendar) === null || _g === void 0 ? void 0 : _g.streak) !== null && _h !== void 0 ? _h : 0,
-                            totalActiveDays: (_k = (_j = user.userCalendar) === null || _j === void 0 ? void 0 : _j.totalActiveDays) !== null && _k !== void 0 ? _k : 0,
-                            activeYears: (_m = (_l = user.userCalendar) === null || _l === void 0 ? void 0 : _l.activeYears) !== null && _m !== void 0 ? _m : [],
+                            username: username,
+                            ranking: typeof d.ranking === 'number' ? d.ranking : null,
+                            solved: {
+                                total: (_a = d.totalSolved) !== null && _a !== void 0 ? _a : 0,
+                                easy: (_b = d.easySolved) !== null && _b !== void 0 ? _b : 0,
+                                medium: (_c = d.mediumSolved) !== null && _c !== void 0 ? _c : 0,
+                                hard: (_d = d.hardSolved) !== null && _d !== void 0 ? _d : 0,
+                            },
+                            totals: {
+                                total: (_e = d.totalQuestions) !== null && _e !== void 0 ? _e : 0,
+                                easy: (_f = d.totalEasy) !== null && _f !== void 0 ? _f : 0,
+                                medium: (_g = d.totalMedium) !== null && _g !== void 0 ? _g : 0,
+                                hard: (_h = d.totalHard) !== null && _h !== void 0 ? _h : 0,
+                            },
+                            streak: computeMaxStreak(calendar),
+                            totalActiveDays: Object.keys(calendar).length,
+                            activeYears: [],
                             calendar: calendar,
                             totalSubmissions: totalSubmissions,
                             fetchedAt: new Date().toISOString(),
                             isLive: true,
                         }];
+            }
+        });
+    });
+}
+export function fetchLeetCodeStats(username) {
+    return __awaiter(this, void 0, void 0, function () {
+        var response, json, user, calendar, raw, totalSubmissions, _a;
+        var _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o;
+        return __generator(this, function (_p) {
+            switch (_p.label) {
+                case 0:
+                    _p.trys.push([0, 3, , 4]);
+                    return [4 /*yield*/, fetch(LEETCODE_GRAPHQL_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Referer: 'https://leetcode.com',
+                                'User-Agent': 'Mozilla/5.0',
+                            },
+                            body: JSON.stringify({
+                                query: PROFILE_QUERY,
+                                variables: { username: username },
+                            }),
+                        })];
+                case 1:
+                    response = _p.sent();
+                    if (!response.ok) {
+                        throw new Error("LeetCode API returned ".concat(response.status));
+                    }
+                    return [4 /*yield*/, response.json()];
+                case 2:
+                    json = (_p.sent());
+                    user = (_b = json.data) === null || _b === void 0 ? void 0 : _b.matchedUser;
+                    if (!user) {
+                        throw new Error("LeetCode user \"".concat(username, "\" not found"));
+                    }
+                    calendar = {};
+                    try {
+                        raw = (_c = user.userCalendar) === null || _c === void 0 ? void 0 : _c.submissionCalendar;
+                        if (raw) {
+                            calendar = JSON.parse(raw);
+                        }
+                    }
+                    catch (_q) {
+                        calendar = {};
+                    }
+                    totalSubmissions = Object.values(calendar).reduce(function (sum, count) { return sum + (Number(count) || 0); }, 0);
+                    return [2 /*return*/, {
+                            username: user.username || username,
+                            ranking: (_e = (_d = user.profile) === null || _d === void 0 ? void 0 : _d.ranking) !== null && _e !== void 0 ? _e : null,
+                            solved: mapDifficulties((_f = user.submitStats) === null || _f === void 0 ? void 0 : _f.acSubmissionNum),
+                            totals: mapDifficulties((_g = json.data) === null || _g === void 0 ? void 0 : _g.allQuestionsCount),
+                            streak: (_j = (_h = user.userCalendar) === null || _h === void 0 ? void 0 : _h.streak) !== null && _j !== void 0 ? _j : 0,
+                            totalActiveDays: (_l = (_k = user.userCalendar) === null || _k === void 0 ? void 0 : _k.totalActiveDays) !== null && _l !== void 0 ? _l : 0,
+                            activeYears: (_o = (_m = user.userCalendar) === null || _m === void 0 ? void 0 : _m.activeYears) !== null && _o !== void 0 ? _o : [],
+                            calendar: calendar,
+                            totalSubmissions: totalSubmissions,
+                            fetchedAt: new Date().toISOString(),
+                            isLive: true,
+                        }];
+                case 3:
+                    _a = _p.sent();
+                    return [2 /*return*/, fetchPublicLeetCodeProxy(username)];
+                case 4: return [2 /*return*/];
             }
         });
     });
